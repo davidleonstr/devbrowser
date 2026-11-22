@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DevBrowser Player</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root {
+    --win: #2b2d31; --base: #1e1f22; --alt: #25262a; --line: #333; --text: #dcddde; --muted: #8b8f96;
+    --btn: #383a40; --btn-hi: #44474e; --hl: #84DD00; --good: #3fb950; --warn: #d29922; --bad: #f85149;
+    --mono: ui-monospace, "DejaVu Sans Mono", Consolas, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--win); color: var(--text); font: 12.5px/1.4 "Noto Sans", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  button, select, input[type=text] { font: inherit; color: var(--text); background: var(--btn); border: 1px solid #4a4c52; border-radius: 4px; padding: 3px 9px; }
+  button { cursor: pointer; } button:hover { background: var(--btn-hi); }
+  button.on { background: var(--hl); border-color: var(--hl); color: #fff; }
+  input[type=text] { background: var(--base); padding: 3px 7px; min-width: 0; }
+  input[type=text]:focus, select:focus { outline: 1px solid var(--hl); }
+  input[type=checkbox] { accent-color: var(--hl); }
+  input[type=checkbox] {
+    appearance: none; -webkit-appearance: none;
+    width: 14px; height: 14px; margin: 0;
+    border: 1px solid #4a4c52; border-radius: 3px;
+    background: var(--base);
+    display: inline-grid; place-content: center;
+    vertical-align: middle; cursor: pointer;
+  }
+  input[type=checkbox]:checked { background: var(--hl); border-color: var(--hl); }
+  input[type=checkbox]:checked::after {
+    content: ""; width: 8px; height: 4px;
+    border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  label { color: var(--muted); white-space: nowrap; }
+  .muted { color: var(--muted); } .pad { padding: 6px 8px; }
+
+  /* transport */
+  #bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: #26272b; border-bottom: 1px solid var(--line); }
+  #bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+  #bPlay { width: 38px; font-size: 14px; }
+  #time { font: 12px var(--mono); min-width: 130px; }
+  #addr { display: flex; gap: 8px; align-items: baseline; padding: 4px 10px; background: var(--base); border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; }
+  #url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; color: #9cdcfe; }
+  #ttl { color: var(--muted); max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #vp { color: var(--muted); }
+
+  /* timeline */
+  #tl { position: relative; padding: 4px 10px 2px; background: #26272b; border-bottom: 1px solid var(--line); }
+  #slider { width: 100%; margin: 0; display: block; accent-color: var(--hl); }
+  #marks { width: 100%; height: 14px; display: block; pointer-events: none; }
+
+  /* main */
+  #main { flex: 1; min-height: 0; display: flex; }
+  #view { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
+  #stage { flex: 1; min-height: 0; overflow: auto; display: flex; background: repeating-conic-gradient(#202124 0% 25%, #232528 0% 50%) 50% / 20px 20px; }
+  #wrapper { position: relative; margin: auto; flex: none; }
+  #scaler { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #frame { display: block; border: 0; pointer-events: none; }
+  #ov { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #ov.pick { pointer-events: auto; cursor: crosshair; }
+  #ov div { position: absolute; box-sizing: content-box; pointer-events: none; }
+  #ov .tag { box-sizing: border-box; font: 11px/1.2 var(--mono); padding: 3px 6px; border-radius: 4px; color: #fff; white-space: nowrap; }
+  #ov .tag.sel { background: var(--hl); } #ov .tag.hover { background: #1e1e1e; }
+  #ov .flash { box-sizing: border-box; border: 2px solid #ff9f43; background: rgba(255,159,67,.22); }
+  #ov .focus { box-sizing: border-box; border: 2px dashed #c678dd; border-radius: 3px; }
+  #ov .ripple { transform: translate(-50%,-50%); border-radius: 50%; border: 3px solid #f24822; background: rgba(242,72,34,.25); }
+  #ov .cursor { width: 0; height: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+  #ov .cursor::before { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 26px; background: #fff; border: 0;
+    clip-path: polygon(0 0, 0 82%, 22% 66%, 38% 100%, 54% 93%, 40% 60%, 70% 60%); outline: 0; }
+  #ov .cursor::after { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: rgba(13,153,255,.35); opacity: 0; }
+  #ov .cursor.down::after { opacity: 1; }
+  #ov .keytoast { right: 12px; bottom: 12px; left: auto; background: rgba(0,0,0,.78); color: #fff; font: 600 14px var(--mono); padding: 5px 10px; border-radius: 6px; }
+  #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); flex-direction: column; gap: 6px; pointer-events: none; }
+  #empty b { font-size: 16px; color: var(--text); }
+
+  #split { width: 5px; cursor: col-resize; background: var(--line); flex: none; }
+  #split:hover { background: var(--hl); }
+  #side { flex: 0 0 470px; min-width: 280px; display: flex; flex-direction: column; background: var(--base); }
+  #tabs { display: flex; background: #26272b; border-bottom: 1px solid var(--line); }
+  #tabs button { border: 0; border-radius: 0; background: transparent; padding: 6px 12px; color: var(--muted); border-bottom: 2px solid transparent; }
+  #tabs button.on { color: #fff; background: transparent; border-bottom-color: var(--hl); }
+  .pane { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .pane.on { display: flex; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 5px 7px; border-bottom: 1px solid var(--line); }
+  .tools input[type=text] { flex: 1; min-width: 100px; }
+  #kinds { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  #kinds label { display: flex; align-items: center; gap: 3px; }
+  .scroll { overflow: auto; flex: 1; min-height: 0; }
+  .detail { margin: 0; height: 110px; overflow: auto; padding: 6px 8px; border-top: 1px solid var(--line); background: var(--alt); font: 11px/1.35 var(--mono); white-space: pre-wrap; word-break: break-all; flex: none; }
+
+  /* virtual lists */
+  .vl { position: relative; overflow: auto; flex: 1; min-height: 0; }
+  .vl-sp { width: 1px; }
+  .vl-rows { position: absolute; left: 0; top: 0; right: 0; }
+  .row { display: flex; gap: 8px; height: 20px; line-height: 20px; padding: 0 8px; cursor: pointer; white-space: nowrap; overflow: hidden; font-family: var(--mono); font-size: 11.5px; border-left: 3px solid transparent; }
+  .row:hover { background: #2c2e33; }
+  .row.fut { opacity: .45; }
+  .row.cur { background: rgba(13,153,255,.18); border-left-color: var(--hl); }
+  .row.sel { outline: 1px solid var(--hl); outline-offset: -1px; }
+  .row .tm { color: var(--muted); flex: none; width: 74px; }
+  .row .kd { flex: none; width: 52px; font-weight: 600; font-size: 10.5px; }
+  .row .tx { overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+  .k-snap .kd { color: #c678dd; } .k-ch .kd, .k-at .kd, .k-tx .kd { color: #98c379; } .k-cl .kd, .k-mv .kd { color: #7cc4ff; }
+  .k-key .kd, .k-in .kd { color: #e5c07b; } .k-sc .kd, .k-rs .kd, .k-fc .kd, .k-sub .kd, .k-nv .kd { color: #56b6c2; }
+  .k-co .kd { color: #abb2bf; } .k-er .kd { color: var(--bad); } .k-net .kd { color: #d19a66; }
+  .lv-log .kd, .lv-info .kd, .lv-debug .kd { color: #7cc4ff; } .lv-warn { background: #332b00; color: #f5c542; } .lv-warn .kd { color: #f5c542; }
+  .lv-error { background: #2d1414; color: #ff8b8b; } .lv-error .kd { color: #ff6b6b; }
+  .row.net .kd { width: 52px; } .row.net .st { width: 36px; flex: none; font-weight: 600; } .row.net .ms { width: 64px; flex: none; color: var(--muted); text-align: right; }
+  .row.net.good .st { color: var(--good); } .row.net.warn .st { color: var(--warn); } .row.net.bad .st { color: var(--bad); }
+
+  /* DOM tree + inspector */
+  #tree { flex: 1; min-height: 0; overflow: auto; font: 11.5px/1.5 var(--mono); padding: 4px 0; }
+  .tn { white-space: nowrap; cursor: default; padding-right: 8px; }
+  .tn:hover { background: #2c2e33; } .tn.sel { background: rgba(13,153,255,.28); }
+  .tn .arw { display: inline-block; width: 12px; color: var(--muted); cursor: pointer; }
+  .tn .tg { color: #e06c75; } .tn .an { color: #d19a66; } .tn .av { color: #98c379; } .tn .dots { color: var(--muted); padding: 0 2px; }
+  .tn.txt { color: #cfd2d8; } .tn.cmt { color: #6a737d; } .tn.close { color: var(--muted); }
+  #qres { max-height: 130px; overflow: auto; border-top: 1px solid var(--line); flex: none; }
+  .qr { padding: 2px 10px; font: 11.5px var(--mono); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qr:hover { background: #2c2e33; }
+  .panel { overflow: auto; flex: 1; min-height: 0; padding: 8px 10px; }
+  .panel h4 { margin: 0 0 6px; font-size: 13px; } .panel h5 { margin: 12px 0 4px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .panel table { border-collapse: collapse; width: 100%; font: 11.5px var(--mono); }
+  .panel td { border-bottom: 1px solid #2a2b2f; padding: 2px 6px 2px 0; vertical-align: top; word-break: break-all; }
+  .panel td:first-child { color: #d19a66; white-space: nowrap; width: 1%; }
+  .panel pre { margin: 0; padding: 6px; background: var(--alt); white-space: pre-wrap; word-break: break-all; font: 11px/1.4 var(--mono); }
+  .panel .kv { margin: 4px 0; font-size: 11.5px; } .panel code { font-family: var(--mono); color: #9cdcfe; word-break: break-all; }
+  .panel button { padding: 0 6px; font-size: 11px; }
+  .empty { color: var(--muted); padding: 14px; text-align: center; }
+
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #111; border: 1px solid #444; padding: 6px 14px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+  #toast.on { opacity: 1; }
+  .help { color: var(--muted); font-size: 11px; padding: 4px 8px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <button id="bPrev" title="Previous event (,)">⏮</button>
+    <button id="bBack" title="Back 5 s">←</button>
+    <button id="bPlay" title="Play (Space)">▶</button>
+    <button id="bFwd" title="Forward 5 s">→</button>
+    <button id="bNext" title="Next event (.)">⏭</button>
+    <span id="time">0:00.000 / 0:00.000</span>
+    <select id="speed" title="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+    </select>
+    <span class="sep"></span>
+    <button id="bPrevErr" title="Previous error ( [ )">◀ ⚠</button>
+    <button id="bNextErr" title="Next error ( ] )">⚠ ▶</button>
+    <button id="bBm" title="Add bookmark (B)">⚑</button>
+    <span class="sep"></span>
+    <button id="bInspect" title="Pick an element in the replayed page (I)">⌖ Inspect</button>
+    <select id="zoom" title="Viewport zoom">
+      <option value="fit" selected>Fit</option><option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option>
+    </select>
+    <label><input type="checkbox" id="cCursor" checked> cursor</label>
+    <label><input type="checkbox" id="cMut" checked> DOM flashes</label>
+    <label><input type="checkbox" id="cIdle"> skip idle</label>
+  </div>
+  <div id="addr"><span id="url">—</span><span id="ttl"></span><span id="vp"></span></div>
+  <div id="tl"><input id="slider" type="range" min="0" max="10000" value="0" step="1"><canvas id="marks"></canvas></div>
+
+  <div id="main">
+    <div id="view">
+      <div id="stage">
+        <div id="wrapper">
+          <div id="scaler">
+            <iframe id="frame" sandbox="allow-same-origin" title="Replay"></iframe>
+            <div id="ov"></div>
+          </div>
+        </div>
+      </div>
+      <div id="empty"><b>No recording loaded</b><span>Record a session with Tools → Record (F9), or use Opesn in this window.<br>You can also drop a .dbrec file here.</span></div>
+    </div>
+    <div id="split" title="Drag to resize"></div>
+    <div id="side">
+      <div id="tabs">
+        <button data-tab="events">Events</button><button data-tab="console">Console</button><button data-tab="network">Network</button>
+        <button data-tab="dom">DOM</button><button data-tab="inspect">Inspector</button><button data-tab="info">Info</button>
+      </div>
+
+      <div class="pane" id="pane-events">
+        <div class="tools"><input type="text" id="evText" placeholder="Filter events"><span class="muted" id="evCount"></span><label><input type="checkbox" id="cFollow" checked> follow</label></div>
+        <div id="kinds">
+          <label><input type="checkbox" data-g="dom" checked>DOM</label><label><input type="checkbox" data-g="clicks" checked>clicks</label>
+          <label><input type="checkbox" data-g="moves">mouse moves</label><label><input type="checkbox" data-g="keys" checked>keys/input</label>
+          <label><input type="checkbox" data-g="page" checked>scroll/nav</label><label><input type="checkbox" data-g="console" checked>console</label>
+          <label><input type="checkbox" data-g="errors" checked>errors</label><label><input type="checkbox" data-g="net" checked>network</label>
+        </div>
+        <div id="evList"></div>
+        <pre class="detail" id="evDetail">Click an event to jump to that moment.</pre>
+      </div>
+
+      <div class="pane" id="pane-console">
+        <div class="tools"><select id="coLevel"><option value="all">All</option><option value="error">Errors</option><option value="warn">Warnings</option><option value="log">Logs</option></select>
+          <input type="text" id="coText" placeholder="Filter text"><span class="muted" id="coCount"></span></div>
+        <div id="coList"></div>
+        <pre class="detail" id="coDetail">Dimmed rows haven't happened yet at the current time.</pre>
+      </div>
+
+      <div class="pane" id="pane-network">
+        <div class="tools"><input type="text" id="netText" placeholder="Filter by URL / method / status"><label><input type="checkbox" id="netBad"> failed only</label><span class="muted" id="netCount"></span></div>
+        <div id="netList"></div>
+        <pre class="detail" id="netDetail">fetch / XHR requests made by the page.</pre>
+      </div>
+
+      <div class="pane" id="pane-dom">
+        <div class="tools"><input type="text" id="q" placeholder="CSS selector, or text:something  (Enter)"></div>
+        <div id="tree"></div>
+        <div id="qres"></div>
+      </div>
+
+      <div class="pane" id="pane-inspect"><div class="panel" id="insp"></div></div>
+      <div class="pane" id="pane-info"><div class="panel" id="info"></div></div>
+
+      <div class="help">Space play · ←/→ ±1 s (Shift ±5 s) · , . prev/next event · [ ] prev/next error · I inspect · B bookmark</div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script src="web/js/replayer.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+{
+  "window": {
+    "width": 1360,
+    "height": 900,
+    "screen_fraction": [0.92, 0.88]
+  },
+  "start": {
+    "home": "about:demo",
+    "restore_last_url": true
+  },
+  "search_engine": "https://duckduckgo.com/?q={query}",
+  "local_host_prefixes": ["localhost", "127.", "192.168.", "10.", "0.0.0.0"],
+  "theme": {
+    "style": "Fusion",
+    "palette": {
+      "Window": "#2b2d31",
+      "WindowText": "#dcddde",
+      "Base": "#1e1f22",
+      "AlternateBase": "#25262a",
+      "ToolTipBase": "#1e1f22",
+      "ToolTipText": "#dcddde",
+      "Text": "#dcddde",
+      "Button": "#383a40",
+      "ButtonText": "#dcddde",
+      "BrightText": "#ffffff",
+      "Highlight": "#0d99ff",
+      "HighlightedText": "#ffffff",
+      "PlaceholderText": "#7b7f87"
+    },
+    "stage_background": "#2b2d31",
+    "device_frame_background": "#0b0b0d",
+    "status": { "good": "#3fb950", "warn": "#d29922", "bad": "#f85149" },
+    "console": {
+      "background": "#1b1c1f",
+      "border": "#333",
+      "source_color": "#6a6f78",
+      "colors": {
+        "log": "#d4d4d4", "info": "#7cc4ff", "warn": "#f5c542", "error": "#ff6b6b",
+        "in": "#8b8f96", "out": "#9cdcfe", "err": "#ff6b6b"
+      },
+      "backgrounds": {
+        "warn": "#332b00", "error": "#2d1414", "err": "#2d1414"
+      }
+    },
+    "card": { "background": "#1e1f22", "border": "#333", "label": "#9aa0a6", "value": "#ddd" },
+    "heap_color": "#7cc4ff"
+  },
+  "console": {
+    "max_entries": 5000,
+    "trim_to_drop": 1000,
+    "font_size": 10,
+    "input_height": 60
+  },
+  "recorder": {
+    "max_events": 200000,
+    "mouse_interval_ms": 40,
+    "scroll_interval_ms": 60,
+    "flush_ms": 250,
+    "keyframe_s": 10,
+    "record_mouse": true,
+    "record_keys": true,
+    "record_console": true,
+    "record_network": true,
+    "mask_input_types": ["password"],
+    "max_input_chars": 2000,
+    "open_player_on_stop": true
+  },
+  "proxy": {
+    "port": 9090,
+    "mitm": true,
+    "intercept_localhost": true,
+    "intercept_responses": false,
+    "scope": ["^https://example\\.com/"],
+    "skip_ext": ["png", "jpg", "css"],
+    "tls_passthrough": ["bank\\.example"],
+    "verify_upstream": true,
+    "max_history": 2000,
+    "enabled": true
+  },
+  "network": {
+    "max_rows": 3000
+  },
+  "performance": {
+    "interval_ms": 1000,
+    "history": 60,
+    "fps_max": 70,
+    "thresholds": {
+      "fps":         [55, 30],
+      "worst_frame": [20, 50],
+      "dom_nodes":   [1500, 3000],
+      "ttfb":        [800, 1800],
+      "fcp":         [1800, 3000],
+      "lcp":         [2500, 4000],
+      "cls":         [0.1, 0.25],
+      "load":        [2500, 5000]
+    }
+  },
+  "overlay": {
+    "margin":  "rgba(246,178,107,.6)",
+    "border":  "rgba(255,229,153,.7)",
+    "padding": "rgba(147,196,125,.6)",
+    "content": "rgba(111,168,220,.55)",
+    "select_color": "#0d99ff",
+    "distance_color": "#f24822",
+    "grid_size": 8,
+    "grid_color": "rgba(255,0,100,.12)",
+    "outline_color": "rgba(255,0,110,.45)"
+  },
+  "inspector": {
+    "max_html": 30000,
+    "max_text": 2000,
+    "max_attr": 500,
+    "style_apply_delay_ms": 250,
+    "computed_props": [
+      "display", "position", "top", "right", "bottom", "left", "z-index", "float", "box-sizing",
+      "width", "height", "min-width", "max-width", "overflow", "flex-direction", "flex-wrap",
+      "justify-content", "align-items", "gap", "grid-template-columns", "color", "background-color",
+      "font-family", "font-size", "font-weight", "line-height", "text-align", "opacity", "visibility",
+      "cursor", "pointer-events", "transform", "transition", "animation-name"
+    ]
+  },
+  "devtools": {
+    "height_fraction": 0.3,
+    "min_height": 220
+  },
+  "device_preview": {
+    "stage_margin": 16,
+    "custom_bezel": 10,
+    "custom_radius": 14,
+    "zoom_options": ["Fit", "100%", "75%", "50%", "25%"],
+    "min_fit_zoom": 0.25
+  },
+  "screenshot": {
+    "directory": "",
+    "filename": "screenshot-{timestamp}.png"
+  }
+}

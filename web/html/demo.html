@@ -1,0 +1,222 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DevBrowser Welcome</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: Qt Fusion-style start page. Window-grey ground, one centered column of group boxes (fieldset + legend), line edit, push button and a list view with alternating rows. */
+  :root {
+    --win: #efefef;
+    --base: #ffffff;
+    --alt: #f4f4f4;
+    --text: #1a1a1a;
+    --muted: #5f5f5f;
+    --border: #b8b8b8;
+    --border-dark: #8f8f8f;
+    --hl: #308cc6;
+    --hl-text: #ffffff;
+    --btn-top: #fafafa;
+    --btn-bot: #e2e2e2;
+    --btn-top-hover: #ffffff;
+    --btn-bot-hover: #ebebeb;
+    --warm: #f6b26b;
+    --rose: #e06c75;
+    --font: "Noto Sans", "Segoe UI", "Cantarell", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+    --mono: "DejaVu Sans Mono", Consolas, ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --win: #353535; --base: #232323; --alt: #2a2a2a; --text: #f0f0f0; --muted: #a8a8a8;
+      --border: #555555; --border-dark: #151515; --hl: #2a82da;
+      --btn-top: #4b4b4b; --btn-bot: #3c3c3c; --btn-top-hover: #555555; --btn-bot-hover: #454545;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --win: #353535; --base: #232323; --alt: #2a2a2a; --text: #f0f0f0; --muted: #a8a8a8;
+    --border: #555555; --border-dark: #151515; --hl: #2a82da;
+    --btn-top: #4b4b4b; --btn-bot: #3c3c3c; --btn-top-hover: #555555; --btn-bot-hover: #454545;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { height: 100%; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100%; background: var(--win); color: var(--text);
+    font: 14px/1.45 var(--font);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 24px;
+  }
+  .page { max-width: 720px; margin: 0 auto; padding-top: clamp(28px, 9vh, 88px); display: flex; flex-direction: column; gap: 18px; }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  #mark { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(45deg, var(--warm), var(--rose)); box-shadow: 0 1px 2px rgba(0,0,0,.3); animation: spin 4s linear infinite; flex: none; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 600; }
+  .hello { margin: 0; font-size: 13px; color: var(--muted); }
+
+  /* QGroupBox */
+  fieldset { margin: 0; min-width: 0; border: 1px solid var(--border); border-radius: 3px; padding: 14px 14px 14px; }
+  legend { padding: 0 6px; font-weight: 600; font-size: 13px; }
+
+  /* QLineEdit + QPushButton */
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .edit { position: relative; flex: 1; min-width: 0; }
+  input[type=text] {
+    width: 100%; height: 32px; font: inherit; color: var(--text); background: var(--base);
+    border: 1px solid var(--border); border-top-color: var(--border-dark); border-radius: 3px;
+    padding: 0 30px 0 9px; outline: 0; box-shadow: inset 0 1px 1px rgba(0,0,0,.06);
+  }
+  input[type=text]::placeholder { color: var(--muted); opacity: .85; }
+  input[type=text]:focus { border-color: var(--hl); box-shadow: 0 0 0 1px var(--hl); }
+  .clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font: 16px/1 var(--font); cursor: pointer; display: grid; place-items: center; }
+  .clear:hover { color: var(--text); background: color-mix(in srgb, var(--text) 12%, transparent); }
+  button.push {
+    font: inherit; color: var(--text); height: 32px; padding: 0 20px; cursor: pointer;
+    background: linear-gradient(var(--btn-top), var(--btn-bot)); border: 1px solid var(--border); border-bottom-color: var(--border-dark); border-radius: 3px;
+  }
+  button.push:hover { background: linear-gradient(var(--btn-top-hover), var(--btn-bot-hover)); }
+  button.push:active { background: linear-gradient(var(--btn-bot), var(--btn-top)); }
+  button.push.default { border-color: var(--hl); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hl) 40%, transparent); }
+  input:focus-visible, button:focus-visible { outline: 0; }
+  button.push:focus-visible { border-color: var(--hl); box-shadow: 0 0 0 1px var(--hl); }
+  .note { margin: 8px 2px 0; min-height: 1.45em; font-size: 12.5px; color: var(--muted); }
+
+  /* QListView with alternating rows */
+  .list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 3px; background: var(--base); overflow: hidden; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 10px 12px; }
+  .item:nth-child(even) { background: var(--alt); }
+  .item:hover { background: var(--hl); color: var(--hl-text); }
+  .item:hover p { color: inherit; opacity: .9; }
+  .item:hover kbd { color: var(--text); }
+  .item svg { flex: none; }
+  .item h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .item p { margin: 0; font-size: 13px; color: var(--muted); }
+  kbd { font: 12px/1 var(--mono); background: var(--btn-top); color: var(--text); border: 1px solid var(--border); border-bottom-color: var(--border-dark); border-radius: 3px; padding: 2px 5px; }
+
+  .hint { margin: 0 2px; font-size: 12.5px; color: var(--muted); }
+  .hint code { font: 12px var(--mono); background: var(--base); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; color: var(--text); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #mark { animation: none; } }
+  @media (max-width: 480px) { .row { flex-wrap: wrap; } button.push { flex: 1 1 100%; } }
+</style>
+
+<div class="page">
+  <div class="brand">
+    <div id="mark" aria-hidden="true"></div>
+    <div>
+      <p class="hello" id="hello">Welcome</p>
+      <h1>Welcome to DevBrowser</h1>
+    </div>
+  </div>
+
+  <form id="go" novalidate autocomplete="off">
+    <fieldset>
+      <legend>Enter address</legend>
+      <div class="row">
+        <div class="edit">
+          <input id="url" name="url" type="text" placeholder="https://example.com" aria-label="Search address" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button class="clear" id="clear" type="button" aria-label="Clear" hidden>&times;</button>
+        </div>
+        <button class="push default" type="submit">Go</button>
+      </div>
+      <p class="note" id="note" role="status">Go to some page.</p>
+    </fieldset>
+  </form>
+
+  <fieldset>
+    <legend>Quick start</legend>
+    <ul class="list">
+      <li class="item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg>
+        <div><h3>Inspect</h3><p>Hover any element to see its box model. Click to select it and edit its id, class or style.</p></div>
+      </li>
+      <li class="item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3z"/><path d="M7 8v4M11 8v3M15 8v4M19 8v3"/></svg>
+        <div><h3>Measure</h3><p>Hold <kbd>Alt</kbd> and hover a second element to read the pixel distance between them.</p></div>
+      </li>
+      <li class="item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="10" rx="1.5"/><rect x="14" y="9" width="7" height="10" rx="1.5"/></svg>
+        <div><h3>Devices</h3><p>Switch between phone, tablet and desktop widths to check how a layout holds up.</p></div>
+      </li>
+      <li class="item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4"/><path d="M12 17h7"/></svg>
+        <div><h3>Console</h3><p>Read logs, warnings and errors from the page. This page writes a few of its own.</p></div>
+      </li>
+    </ul>
+  </fieldset>
+
+  <p class="hint">Open the Console panel to see what this page logs. Try <code>resize</code>, hover a row or press Go.</p>
+</div>
+
+<script>
+  // --- load-time logs -------------------------------------------------
+  console.time('boot');
+  console.warn('Demo page ready');
+  console.log({ user: 'ada', tags: ['a', 'b'], nested: { ok: true } }, document.body);
+  console.info('Welcome page loaded', { title: document.title, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio });
+
+  var h = new Date().getHours();
+  var greeting = h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('hello').textContent = greeting;
+  console.log('greeting:', greeting);
+
+  console.group('Layout');
+  console.log('rows:', document.querySelectorAll('.item').length);
+  console.table(Array.from(document.querySelectorAll('.item')).map(function (t) {
+    var r = t.getBoundingClientRect();
+    return { title: t.querySelector('h3').textContent, width: Math.round(r.width), height: Math.round(r.height) };
+  }));
+  console.groupEnd();
+
+  try { null.boom(); } catch (err) { console.error('Handled sample error:', err.message); }
+  console.timeEnd('boot');
+
+  // --- interaction logs -----------------------------------------------
+  window.addEventListener('resize', function () {
+    console.log('resize', innerWidth + 'x' + innerHeight);
+  });
+
+  document.querySelectorAll('.item').forEach(function (el) {
+    el.addEventListener('mouseenter', function () {
+      console.log('hover:', el.querySelector('h3').textContent);
+    }, { passive: true });
+  });
+
+  // --- search field ---------------------------------------------------
+  var form = document.getElementById('go');
+  var input = document.getElementById('url');
+  var clear = document.getElementById('clear');
+  var note = document.getElementById('note');
+
+  function sync() { clear.hidden = input.value.length === 0; }
+  input.addEventListener('input', sync);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && input.value) { input.value = ''; sync(); console.log('search cleared'); }
+  });
+  clear.addEventListener('click', function () {
+    input.value = ''; sync(); input.focus(); console.log('search cleared');
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var value = input.value.trim();
+    if (!value) {
+      note.textContent = 'Type an address first.';
+      console.warn('submit with an empty field');
+      input.focus();
+      return;
+    }
+    var hasExplicitProtocol = !/\s/.test(value) && /^https?:\/\/(localhost(:\d+)?(\/\S*)?|[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?)$/i.test(value);
+    if (!hasExplicitProtocol) {
+      console.info('search', { query: value });
+      note.textContent = 'Also, type https at the beginning.';
+      return;
+    }
+    console.info('navigate', { query: value });
+    window.location.href = value;
+  }, { capture: false });
+
+  try { input.focus({ preventScroll: true }); } catch (e) {}
+</script>
+
+</body></html>
