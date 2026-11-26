@@ -1,7 +1,9 @@
 """Main window: toolbars, device emulation, dock, preferences wiring."""
 import json
 import time
+from dbrowser.utils import application
 from pathlib import Path
+from dbrowser.utils import folder
 
 from PyQt6.QtCore import QByteArray, QEvent, QTimer, QUrl, Qt
 from PyQt6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
@@ -13,6 +15,8 @@ from PyQt6.QtWidgets import (QApplication, QComboBox, QDockWidget, QFileDialog, 
                              QVBoxLayout, QWidget)
 
 from dbrowser.paths import html
+from dbrowser.paths import dirs
+from dbrowser.constants.proxy import CA_DIR_NAME
 from .recorder import install_recorder
 from .proxy import install_proxy    
 from dbrowser.panels.console import ConsolePanel
@@ -181,6 +185,7 @@ class MainWindow(QMainWindow):
                          ("Edit devices.json (overrides)", lambda: self._open_user_file("devices.json")),
                          ("Open config folder", self._open_user_dir),
                          (None, None),
+                         ("Clear proxy folder", self._clear_proxys_folder),
                          ("Reset saved preferences", self._reset_prefs)):
             if text is None:
                 m.addSeparator()
@@ -223,6 +228,26 @@ class MainWindow(QMainWindow):
             self.prefs.reset()
             self.closeEvent = lambda e: e.accept()  # don't re-save the old state on exit
             self.statusBar().showMessage("Preferences cleared — restart to see defaults.", 6000)
+
+    def _clear_proxys_folder(self):
+        if "intercept" in self.proxy.core.s and self.proxy.core.s["intercept"]:
+            QMessageBox.warning(self, 
+                                "Proxy is intercepting", 
+                                "You can't continue because proxy is intercepting."
+                                )
+            return
+        if QMessageBox.question(self, "Clear proxy folder",
+                                "Delete *.key, *.pem, *.crt files?\n"
+                                "Takes effect on next start."
+                                ) == QMessageBox.StandardButton.Yes:
+            try:
+                proxys_folder = dirs.user() / CA_DIR_NAME
+                folder.clear(proxys_folder)
+                QMessageBox.information(self, "Application restart", "The application will restart.")
+                application.restart()
+            except Exception as e:
+                QMessageBox.warning(self, "Something happened cleaning proxy folder", str(e))
+            self.statusBar().showMessage("Proxy folder cleared.", 6000)
 
     def _build_toolbars(self):
         tb = QToolBar("Navigation")
