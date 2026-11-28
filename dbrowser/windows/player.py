@@ -38,7 +38,7 @@ class PlayerWindow(QMainWindow):
         self.setCentralWidget(self.view)
         self.page.loadFinished.connect(self._on_loaded)
         self.page.setHtml(
-            html.REPLAY.read_text(encoding="utf-8"), 
+            html.REPLAY.read_text(encoding="utf-8"),
             QUrl.fromLocalFile(str(dirs.ROOT) + "/")
         )
 

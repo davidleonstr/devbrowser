@@ -18,7 +18,8 @@ from dbrowser.paths import html
 from dbrowser.paths import dirs
 from dbrowser.constants.proxy import CA_DIR_NAME
 from .recorder import install_recorder
-from .proxy import install_proxy    
+from .proxy import install_proxy
+from .ai import install_ai
 from dbrowser.panels.console import ConsolePanel
 from dbrowser.panels.elements import ElementsPanel
 from dbrowser.panels.network import NetworkPanel
@@ -89,6 +90,9 @@ class MainWindow(QMainWindow):
 
         # Install proxy
         self.proxy = install_proxy(self)
+
+        # Install AI agent (before restoring prefs, so its dock position is restored too)
+        self.ai = install_ai(self)
 
         self._restore_prefs(start_url)
 
@@ -231,8 +235,8 @@ class MainWindow(QMainWindow):
 
     def _clear_proxys_folder(self):
         if "intercept" in self.proxy.core.s and self.proxy.core.s["intercept"]:
-            QMessageBox.warning(self, 
-                                "Proxy is intercepting", 
+            QMessageBox.warning(self,
+                                "Proxy is intercepting",
                                 "You can't continue because proxy is intercepting."
                                 )
             return

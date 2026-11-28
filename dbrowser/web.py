@@ -20,6 +20,23 @@ class Interceptor(QWebEngineUrlRequestInterceptor):
 class DevPage(QWebEnginePage):
     console = pyqtSignal(int, str, int, str)
     bus = pyqtSignal(dict)
+    dialog_handler = None      # set while the AI agent runs: (kind, message) -> (accept, prompt text)
+
+    def javaScriptAlert(self, origin, message):
+        if self.dialog_handler is None:
+            return super().javaScriptAlert(origin, message)
+        self.dialog_handler("alert", message)
+
+    def javaScriptConfirm(self, origin, message):
+        if self.dialog_handler is None:
+            return super().javaScriptConfirm(origin, message)
+        return self.dialog_handler("confirm", message)[0]
+
+    def javaScriptPrompt(self, origin, message, default):
+        if self.dialog_handler is None:
+            return super().javaScriptPrompt(origin, message, default)
+        ok, text = self.dialog_handler("prompt", message)
+        return ok, text or default
 
     def javaScriptConsoleMessage(self, level, message, line, source):
         if message.startswith("__DT__"):

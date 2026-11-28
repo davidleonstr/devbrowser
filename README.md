@@ -11,7 +11,7 @@
 
 # DevBrowser
 
-DevBrowser is a desktop browser built on PyQt6 and QtWebEngine (Chromium) for testing and debugging web pages. Everything you need sits in one window: device emulation, a console, an element inspector, performance metrics, a network log, a session recorder and player, an intercepting proxy and an HTTP client.
+DevBrowser is a desktop browser built on PyQt6 and QtWebEngine (Chromium) for testing and debugging web pages. Everything you need sits in one window: device emulation, a console, an element inspector, performance metrics, a network log, a session recorder and player, an intercepting proxy, an HTTP client and AI.
 
 ## Features
 
@@ -29,6 +29,35 @@ DevBrowser is a desktop browser built on PyQt6 and QtWebEngine (Chromium) for te
 | **Proxy** | Intercepting HTTP/HTTPS proxy: hold and edit requests and responses, history, Repeater and match-and-replace rules. |
 | **Query** | A small Postman-like HTTP client in its own window. |
 | **Screenshots** | Save the current view as PNG. |
+
+## AI Agent (Ctrl+Shift+A)
+
+An LLM drives the browser through the official `openai` library: navigation, reading and screenshots, mouse
+and keyboard, JavaScript, console and network, breakpoint debugging, any Chrome DevTools Protocol command,
+device preview, recorder and the intercepting proxy.
+
+* **OpenAI:** set `OPENAI_API_KEY` (or type the key in the panel; it is never saved). Uses the Responses API.
+* **OpenAI-compatible server:** set *Base URL* (e.g. `http://localhost:11434/v1`) and a model that supports tool
+  calling. Uses Chat Completions. `OPENAI_API_KEY` is not sent to other hosts; type that server's key if it
+  needs one. Set `ai.api` to `chat` or `responses` to override the automatic choice.
+* Settings: the `ai` block of `config/settings.json` (or your user override).
+* Screenshots need a vision-capable model.
+
+### Security - read this
+
+* The agent can do anything you can do in this browser, including on sites where you are signed in. Web pages
+  can contain text that tries to give the model instructions (prompt injection). Tick **Ask before sensitive
+  actions** when browsing sites you do not trust.
+* Page content, screenshots and network data the agent reads are sent to the model provider you configured.
+* While `ai.enabled` is true, Chromium's DevTools port is open on a random 127.0.0.1 port. Web pages cannot
+  use it, but other programs on your computer could. Set `ai.enabled` to `false` to close it.
+
+### Limits
+
+* One page (DevBrowser has no tabs); `window.open` loads in the same view.
+* Snapshots do not look inside cross-origin iframes (click by coordinates, from a screenshot).
+* Network capture starts with the agent's first run.
+* **Stop** takes effect once the model request in flight returns.
 
 ## Installation
 

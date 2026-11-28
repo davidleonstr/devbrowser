@@ -77,6 +77,17 @@
     "max_history": 2000,
     "enabled": true
   },
+  "ai": {
+    "enabled": true,
+    "model": "gpt-6.2-sol",
+    "base_url": "",
+    "api": "auto",
+    "reasoning_effort": null,
+    "confirm_actions": false,
+    "max_steps": 40,
+    "max_result_chars": 16000,
+    "timeout_s": 120
+  },
   "network": {
     "max_rows": 3000
   },

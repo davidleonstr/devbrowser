@@ -9,6 +9,7 @@ from .paths import assets
 from .config import Config, Prefs
 from .theme import apply
 from .proxy import runtime as proxy_runtime
+from .ai import runtime as ai_runtime
 
 def main(argv=None):
     argv = list(sys.argv if argv is None else argv)
@@ -17,6 +18,7 @@ def main(argv=None):
     prefs = Prefs(cfg.user_dir / "preferences.json")
     # The intercepting proxy must be listening, and Chromium's flags set, BEFORE QApplication is created.
     proxy_runtime.setup(cfg, prefs)
+    ai_runtime.setup(cfg)      # same rule: the DevTools port is read only at start-up
 
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(argv)
