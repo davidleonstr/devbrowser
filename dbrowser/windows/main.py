@@ -4,6 +4,7 @@ import time
 from dbrowser.utils import application
 from pathlib import Path
 from dbrowser.utils import folder
+from PyQt6 import sip
 
 from PyQt6.QtCore import QByteArray, QEvent, QTimer, QUrl, Qt
 from PyQt6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
@@ -365,7 +366,11 @@ class MainWindow(QMainWindow):
         self.act_reload.triggered.connect(lambda: self.view.stop() if self.loading else self.view.reload())
         self.act_home.triggered.connect(self.load_demo)
         self.view.urlChanged.connect(self.on_url_changed)
-        self.view.titleChanged.connect(lambda t: self.setWindowTitle(f"{t} — DevBrowser" if t else "DevBrowser"))
+        self.view.titleChanged.connect(
+            lambda t: self.setWindowTitle(f"{t} — DevBrowser" if t else "DevBrowser")
+            if not sip.isdeleted(self)
+            else None
+        )
         self.view.loadStarted.connect(self.on_load_started)
         self.view.loadFinished.connect(self.on_load_finished)
         self.view.resized.connect(self.on_view_resized)
