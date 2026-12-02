@@ -4,7 +4,8 @@ import json
 import threading
 
 from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QAction, QKeySequence
+from PyQt6.QtGui import (QColor, QKeySequence, QTextCharFormat, QTextCursor, QTextDocument,
+                         QTextDocumentFragment)
 from PyQt6.QtWidgets import (QCheckBox, QDockWidget, QFormLayout, QHBoxLayout, QLineEdit, QMessageBox,
                              QPushButton, QTextEdit, QToolBar, QVBoxLayout, QWidget)
 
@@ -108,8 +109,30 @@ class AgentPanel(QWidget):
         return self.thread is not None and self.thread.is_alive()
 
     def append(self, kind, text):
+        color = self.COLORS.get(kind, "#ddd")
+        if kind == "assistant":
+            self._append_markdown(text, color)
+            return
         self.out.append('<div style="white-space:pre-wrap;color:%s">%s%s</div>' % (
-            self.COLORS.get(kind, "#ddd"), self.PREFIX.get(kind, ""), html.escape(text)))
+            color, self.PREFIX.get(kind, ""), html.escape(text)))
+
+    def _append_markdown(self, text, color):
+        """Render markdown with Qt's own parser and insert it at the end of the transcript."""
+        doc = QTextDocument()
+        doc.setDefaultFont(self.out.font())
+        doc.setMarkdown(text)                      # headings, lists, code blocks, tables, bold/italic, links
+        cur = QTextCursor(doc)
+        cur.select(QTextCursor.SelectionType.Document)
+        fmt = QTextCharFormat()
+        fmt.setForeground(QColor(color))           # keep the dark-theme text colour
+        cur.mergeCharFormat(fmt)
+        end = self.out.textCursor()
+        end.movePosition(QTextCursor.MoveOperation.End)
+        if not self.out.document().isEmpty():
+            end.insertBlock()
+        end.insertFragment(QTextDocumentFragment(doc))
+        self.out.moveCursor(QTextCursor.MoveOperation.End)
+        self.out.ensureCursorVisible()
 
     def new_chat(self):
         if not self.busy:
